@@ -24,17 +24,10 @@
 <script src="schedule.js"></script>
 <script>
 fetch("config.json").then(r => r.json()).then(cfg => {
-  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
   const fmt = s => new Date(s + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" });
   document.getElementById("addr").textContent = cfg.address;
-  let from = today, items = [];
-  for (let i = 0; i < 5; i++) {
-    const n = Schedule.nextCollection(cfg, from);
-    if (!n) break;
-    items.push(n);
-    const d = new Date(n.date + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + 1);
-    from = Schedule.iso(d);
-  }
+  const items = Schedule.upcoming(cfg, today, 6);
   const first = items[0];
   const days = Math.round((new Date(first.date) - new Date(today)) / 864e5);
   document.getElementById("when").textContent =

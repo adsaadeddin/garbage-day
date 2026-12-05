@@ -2,7 +2,7 @@
 const cfg = require("./config.json");
 const { collectionOn, iso } = require("./schedule.js");
 
-const londonToday = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+const londonToday = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
 const t = new Date(londonToday + "T00:00:00Z");
 t.setUTCDate(t.getUTCDate() + 1);
 const tomorrow = iso(t);

@@ -1,7 +1,7 @@
 name: Bin reminder
 on:
   schedule:
-    - cron: "0 18 * * *"   # every day 18:00 UTC (6pm winter / 7pm summer)
+    - cron: "0 23 * * *"   # every day 23:00 UTC = 6pm EST / 7pm EDT in London, Ontario
   workflow_dispatch:        # lets you run it manually to test
 jobs:
   remind:
