@@ -1,0 +1,16 @@
+name: Bin reminder
+on:
+  schedule:
+    - cron: "0 18 * * *"   # every day 18:00 UTC (6pm winter / 7pm summer)
+  workflow_dispatch:        # lets you run it manually to test
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+        run: node notify.js ${{ github.event_name == 'workflow_dispatch' && '--test' || '' }}

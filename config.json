@@ -1,0 +1,6 @@
+{
+  "address": "Edgevale Road, London",
+  "collectionWeekday": "Tuesday",
+  "referenceDate": "2026-12-08",
+  "cycle": ["Rubbish (black bin) + Food waste", "Recycling (blue bin) + Food waste"],
+  "skipDates": ["2026-12-25", "2027-01-01"]}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bin Day</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f4f6f3; color: #1d2a1f; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+  .card { background: #fff; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px #0001; max-width: 420px; width: 90%; text-align: center; }
+  .big { font-size: 2rem; font-weight: 700; margin: .5rem 0; }
+  .what { font-size: 1.2rem; color: #2e7d32; }
+  ul { text-align: left; padding-left: 1.2rem; color: #555; }
+  small { color: #888; }
+</style>
+</head>
+<body>
+<div class="card">
+  <small id="addr"></small>
+  <div class="big" id="when">Loading…</div>
+  <div class="what" id="what"></div>
+  <h4>Upcoming</h4>
+  <ul id="list"></ul>
+</div>
+<script src="schedule.js"></script>
+<script>
+fetch("config.json").then(r => r.json()).then(cfg => {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+  const fmt = s => new Date(s + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" });
+  document.getElementById("addr").textContent = cfg.address;
+  let from = today, items = [];
+  for (let i = 0; i < 5; i++) {
+    const n = Schedule.nextCollection(cfg, from);
+    if (!n) break;
+    items.push(n);
+    const d = new Date(n.date + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + 1);
+    from = Schedule.iso(d);
+  }
+  const first = items[0];
+  const days = Math.round((new Date(first.date) - new Date(today)) / 864e5);
+  document.getElementById("when").textContent =
+    days === 0 ? "Today!" : days === 1 ? "Tomorrow!" : `In ${days} days`;
+  document.getElementById("what").textContent = `${fmt(first.date)}: ${first.what}`;
+  document.getElementById("list").innerHTML = items.slice(1).map(i => `<li>${fmt(i.date)} — ${i.what}</li>`).join("");
+});
+</script>
+</body>
+</html>
