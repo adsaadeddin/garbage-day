@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: "0 23 * * *"   # every day 23:00 UTC = 6pm EST / 7pm EDT in London, Ontario
   workflow_dispatch:        # lets you run it manually to test
+permissions:
+  contents: read
+  issues: write
 jobs:
   remind:
     runs-on: ubuntu-latest
@@ -14,19 +17,17 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: node notify.js ${{ github.event_name == 'workflow_dispatch' && '--test' || '' }}
-      - name: Email reminder
+      - name: Email reminder (GitHub emails the repo owner about new issues)
         if: steps.check.outputs.send == 'true'
-        uses: dawidd6/action-send-mail@v3
-        with:
-          server_address: smtp.gmail.com
-          server_port: 465
-          secure: true
-          username: ${{ secrets.NOTIFY_EMAIL }}
-          password: ${{ secrets.GMAIL_APP_PASSWORD }}
-          from: Bin Day Reminder <${{ secrets.NOTIFY_EMAIL }}>
-          to: ${{ secrets.NOTIFY_EMAIL }}
-          subject: ${{ steps.check.outputs.subject }}
-          body: |
-            ${{ steps.check.outputs.body }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUBJECT: ${{ steps.check.outputs.subject }}
+          BODY: ${{ steps.check.outputs.body }}
+        run: |
+          # close older reminders so they don't pile up
+          gh issue list --label bin-reminder --state open --json number --jq '.[].number' | xargs -r -n1 gh issue close
+          gh label create bin-reminder --color 2e7d32 2>/dev/null || true
+          gh issue create --label bin-reminder --title "$SUBJECT" \
+            --body "@${{ github.repository_owner }} $BODY
 
-            Full schedule: https://adsaadeddin.github.io/garbage-day/
+          Full schedule: https://${{ github.repository_owner }}.github.io/garbage-day/"
