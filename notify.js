@@ -14,11 +14,17 @@ if (!what && !process.argv.includes("--test")) {
 }
 
 const msg = what ? `Put out tonight: ${what}` : "Test notification - setup works!";
-// Kept in GitHub secrets so they stay private in a public repo.
+// Hand the message to the email step in the workflow.
+const garbage = what && what.includes("GARBAGE");
+const subject = garbage ? "Bin day tomorrow - GARBAGE week!" : "Bin day tomorrow";
+if (process.env.GITHUB_OUTPUT) {
+  require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `send=true\nsubject=${subject}\nbody=${msg}\n`);
+}
+
+// Phone push via ntfy (topic kept in a GitHub secret so it stays private).
 const topic = process.env.NTFY_TOPIC;
-if (!topic) { console.error("NTFY_TOPIC secret not set"); process.exit(1); }
-const headers = { Title: "Bin day tomorrow!", Tags: "wastebasket", Priority: "high" };
-if (process.env.NOTIFY_EMAIL) headers.Email = process.env.NOTIFY_EMAIL;
+if (!topic) { console.log("No NTFY_TOPIC, skipping push."); process.exit(0); }
+const headers = { Title: subject, Tags: "wastebasket", Priority: "high" };
 
 fetch(`https://ntfy.sh/${topic}`, { method: "POST", body: msg, headers }).then((r) => {
   console.log(r.ok ? `Sent: ${msg}` : `Failed: ${r.status}`);
